@@ -1,6 +1,6 @@
-## Procedimiento
+## Inicio
 
-Se crea la feature sobre main:
+La feature se crea sobre main:
 
 ```bash
 git checkout -b feature/EG/PRUEBA/f1 origin/main
@@ -10,7 +10,7 @@ git push -u origin feature/EG/PRUEBA/f1
 
 Hacemos el desarrollo, commits, etc.
 
-Creamos la release para produccion:
+Cuando necesitamos desplegar en qa, tenemos que previamente crear la release de producción (se hace solo una vez). Creamos la release para produccion:
 
 ```bash
 git checkout -b release/prod/EG/PRUEBA/f1 origin/feature/EG/PRUEBA/f1
@@ -18,9 +18,7 @@ git checkout -b release/prod/EG/PRUEBA/f1 origin/feature/EG/PRUEBA/f1
 git push -u origin release/prod/EG/PRUEBA/f1
 ```
 
-si hubiera que hacer más commits en `feature/EG/PRUEBA/f1` hay que mergearlos en `release/prod/EG/PRUEBA/f1`.
-
-Para desplegar en QA2, **creamos la release, `release/qa` pero se crea desde la `release/prod`**:
+Notese como se ha creado directamente a partir de `origin/feature/EG/PRUEBA/f1`. Para desplegar en qa hay que crear la rama release qa:
 
 ```bash
 git checkout -b release/qa/EG/PRUEBA/f1 release/prod/EG/PRUEBA/f1
@@ -28,12 +26,11 @@ git checkout -b release/qa/EG/PRUEBA/f1 release/prod/EG/PRUEBA/f1
 git push -u origin release/qa/EG/PRUEBA/f1
 ```
 
-Ya se puede crear la PR de `release/qa/EG/PRUEBA/f1` a `origin/qa`. Si hubiera que hacer nuevos cambios, se modifica `feature/EG/PRUEBA/f1`. se mergean en `release/prod/EG/PRUEBA/f1`, **se crea una nueva rama `release/qa/EG/PRUEBA/f1.1` y se hace la PR contra `origin/qa`
+Nótese que hemos **creado `release/qa` desde la `release/prod`**. Desde esta rama se crea la PR para mergear en qa. Si hubiera algún conflicto se resuelve en esta rama (no en la de feature).
 
+## Actualizaciones
 
-### Mergeo
-
-Si se hacen cambios a posteriori en la `feature`, se llevaran a `release/prod` asi:
+Si hubuiera que hacer cambios en la feature, los cambios los haríamos en `feature/EG/PRUEBA/f1`, y de ahi se llevarían a `release/prod`:
 
 ```bash
 git checkout release/prod/EG/PRUEBA/f1
@@ -41,5 +38,12 @@ git checkout release/prod/EG/PRUEBA/f1
 git merge origin/feature/EG/PRUEBA/f1 -m "simula prep rel prod"
 ```
 
-NOTA: No sería necesario mergear en `release/qa` porque crearemos una rama nueva con cada PR
+y se crearían la rama `release/qa` (recordar que esta rama se elimina con cada PR a qa, así que la que usamos para el despliegue anterior ya no existirá):
 
+```bash
+git checkout -b release/qa/EG/PRUEBA/f1.1 release/prod/EG/PRUEBA/f1
+
+git push -u origin release/qa/EG/PRUEBA/f1.1
+```
+
+Desde esta rama se crea la PR para mergear en qa. Si hubiera algún conflicto se resuelve en esta rama (no en la de feature).
